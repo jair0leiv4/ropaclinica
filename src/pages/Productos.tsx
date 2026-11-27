@@ -1,15 +1,17 @@
 import { useState } from "react";
 import GrillaProductos from "../components/organisms/GrillaProductos";
 import TituloSeccion from "../components/molecules/TituloSeccion";
-import { PRODUCTOS } from "../data/productos";
+import EstadoCarga from "../components/molecules/EstadoCarga";
+import { useProductos } from "../context/ProductosContext";
 
 type Filtro = "Todos" | "Adulto" | "Pediátrico";
 const FILTROS: Filtro[] = ["Todos", "Adulto", "Pediátrico"];
 
-/** Página: catálogo completo con filtro por categoría (estado local). */
+/** Página: catálogo completo con filtro por categoría (estado local) con datos de la API. */
 export default function Productos() {
+  const { productos, cargando, error, recargar } = useProductos();
   const [filtro, setFiltro] = useState<Filtro>("Todos");
-  const visibles = filtro === "Todos" ? PRODUCTOS : PRODUCTOS.filter((p) => p.categoria === filtro);
+  const visibles = filtro === "Todos" ? productos : productos.filter((p) => p.categoria === filtro);
 
   return (
     <section className="container py-5">
@@ -21,7 +23,8 @@ export default function Productos() {
                   onClick={() => setFiltro(f)}>{f}</button>
         ))}
       </div>
-      <GrillaProductos productos={visibles} />
+      <EstadoCarga cargando={cargando && productos.length === 0} error={error} onReintentar={recargar} />
+      {!error && <GrillaProductos productos={visibles} />}
     </section>
   );
 }

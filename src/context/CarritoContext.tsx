@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { ItemCarrito } from "../types/Producto";
-import { buscarProducto } from "../data/productos";
+import { useProductos } from "./ProductosContext";
 
-const CUPON_VALIDO = "DUOC10";
+export const CUPON_VALIDO = "DUOC10";
 const DESCUENTO = 0.1;
 
 interface Resultado {
@@ -36,6 +36,8 @@ function leerStorage<T>(clave: string, porDefecto: T): T {
 }
 
 export function CarritoProvider({ children }: { children: ReactNode }) {
+  // El catálogo (precios y stock) viene del backend a través de ProductosContext
+  const { buscar: buscarProducto } = useProductos();
   // ESTADO: el carrito y el cupón; se inicializan desde localStorage
   const [items, setItems] = useState<ItemCarrito[]>(() => leerStorage<ItemCarrito[]>("carrito", []));
   const [cuponAplicado, setCuponAplicado] = useState<boolean>(() => leerStorage<string>("cupon", "") === CUPON_VALIDO);
@@ -63,7 +65,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
       );
       return { ok: true };
     },
-    [items]
+    [items, buscarProducto]
   );
 
   const cambiar = useCallback(
@@ -77,7 +79,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
       );
       return { ok: true };
     },
-    [items]
+    [items, buscarProducto]
   );
 
   const aplicarCupon = useCallback((codigo: string) => {
@@ -106,7 +108,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
       aplicarCupon,
       vaciar,
     };
-  }, [items, cuponAplicado, agregar, cambiar, aplicarCupon, vaciar]);
+  }, [items, cuponAplicado, agregar, cambiar, aplicarCupon, vaciar, buscarProducto]);
 
   return <CarritoContext.Provider value={valor}>{children}</CarritoContext.Provider>;
 }

@@ -3,7 +3,8 @@ import DetalleProducto from "../components/organisms/DetalleProducto";
 import GrillaProductos from "../components/organisms/GrillaProductos";
 import TituloSeccion from "../components/molecules/TituloSeccion";
 import Boton from "../components/atoms/Boton";
-import { PRODUCTOS, buscarProducto } from "../data/productos";
+import EstadoCarga from "../components/molecules/EstadoCarga";
+import { useProductos } from "../context/ProductosContext";
 
 /**
  * Página: detalle. UNA sola página para todos los productos:
@@ -11,7 +12,12 @@ import { PRODUCTOS, buscarProducto } from "../data/productos";
  */
 export default function ProductoDetalle() {
   const { id } = useParams<{ id: string }>();
-  const producto = buscarProducto(Number(id));
+  const { productos, buscar, cargando, error, recargar } = useProductos();
+  const producto = buscar(Number(id));
+
+  if (error || (cargando && productos.length === 0)) {
+    return <section className="container py-5"><EstadoCarga cargando={cargando} error={error} onReintentar={recargar} /></section>;
+  }
 
   if (!producto) {
     return (
@@ -23,7 +29,7 @@ export default function ProductoDetalle() {
     );
   }
 
-  const relacionados = PRODUCTOS.filter((p) => p.categoria === producto.categoria && p.id !== producto.id);
+  const relacionados = productos.filter((p) => p.categoria === producto.categoria && p.id !== producto.id);
 
   return (
     <section className="container py-5">

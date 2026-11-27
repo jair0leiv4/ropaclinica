@@ -1,8 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
 
-afterEach(() => {
+afterEach(async () => {
+  await act(async () => {}); // deja terminar las peticiones pendientes (fetch simulado) antes de limpiar
   cleanup();
   localStorage.clear();
 });

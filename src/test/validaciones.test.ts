@@ -23,3 +23,31 @@ describe("validarPedido", () => {
     expect(validarPedido({ nombre: "Jairo Leiva", correo: "jairo@duoc.cl", direccion: "Av. Siempre Viva 742" })).toEqual({});
   });
 });
+
+import { validarCuenta, validarProducto } from "../utils/validaciones";
+
+describe("validarCuenta", () => {
+  it("login: sólo exige campos no vacíos", () => {
+    expect(validarCuenta("correo", "", "login")).toMatch(/obligatorio/);
+    expect(validarCuenta("password", "", "login")).toMatch(/obligatoria/);
+    expect(validarCuenta("correo", "cualquiera@otro.com", "login")).toBe("");
+  });
+  it("registro: exige dominio permitido, nombre y contraseña mínimos", () => {
+    expect(validarCuenta("correo", "a@hotmail.com", "registro")).toMatch(/Usa un correo/);
+    expect(validarCuenta("correo", "a@duoc.cl", "registro")).toBe("");
+    expect(validarCuenta("nombre", "ab", "registro")).toMatch(/al menos 3/);
+    expect(validarCuenta("password", "12345", "registro")).toMatch(/al menos 6/);
+    expect(validarCuenta("password", "123456", "registro")).toBe("");
+  });
+});
+
+describe("validarProducto", () => {
+  const ok = { nombre: "Toalla", precio: "4990", stock: "10", categoria: "Adulto", descripcion: "Toalla de algodón", imagen: "camisa-adulto" };
+  it("acepta un producto correcto", () => {
+    expect(validarProducto(ok)).toEqual({});
+  });
+  it("rechaza precio no entero, stock negativo y campos vacíos", () => {
+    const e = validarProducto({ ...ok, nombre: " ", precio: "0", stock: "-1", descripcion: "" });
+    expect(Object.keys(e).sort()).toEqual(["descripcion", "nombre", "precio", "stock"]);
+  });
+});
